@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>UTC Logger</title><link rel='manifest' href='manifest.json'><style>
+body{font-family:Arial,sans-serif;max-width:700px;margin:auto;padding:20px}button{font-size:24px;padding:18px;width:100%;margin:10px 0}li{padding:8px;border-bottom:1px solid #ddd;cursor:pointer}
+</style></head><body><h2>UTC Time Logger</h2><button id='save'>SAVE UTC TIME</button><button id='export'>Export CSV</button><button id='clear'>Clear All</button><ul id='list'></ul><script>
+let logs=JSON.parse(localStorage.logs||"[]");
+const list=document.getElementById('list');
+function render(){list.innerHTML='';logs.forEach((t,i)=>{let li=document.createElement('li');li.textContent=t;li.onclick=()=>navigator.clipboard.writeText(t);list.appendChild(li);});localStorage.logs=JSON.stringify(logs);}
+document.getElementById('save').onclick=()=>{let d=new Date();let s=d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,'0')+"-"+String(d.getUTCDate()).padStart(2,'0')+" "+String(d.getUTCHours()).padStart(2,'0')+":"+String(d.getUTCMinutes()).padStart(2,'0')+":"+String(d.getUTCSeconds()).padStart(2,'0')+"."+String(d.getUTCMilliseconds()).padStart(3,'0')+" UTC";logs.unshift(s);render();};
+document.getElementById('clear').onclick=()=>{if(confirm('Clear all?')){logs=[];render();}};
+document.getElementById('export').onclick=()=>{let csv="UTC Time\n"+logs.join("\n");let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='utc_log.csv';a.click();};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+render();
+</script></body></html>
